@@ -21,7 +21,7 @@ echo "[1/6] Compiling resources..."
 "$AAPT2" link -o build/base.apk -I "$ANDROID_JAR" \
     --manifest app/AndroidManifest.xml -R build/res.zip --auto-add-overlay \
     --java build/gen --min-sdk-version 26 --target-sdk-version 34 \
-    --version-code 3 --version-name 1.0.2
+    --version-code 4 --version-name 1.0.3
 
 echo "[2/6] Extracting dependency classes..."
 unzip -oq deps/pdfium-android-1.9.0.aar classes.jar -d build/deps/pdfium

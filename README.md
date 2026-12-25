@@ -8,12 +8,12 @@ with the notices in [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
 ## Download
 
-**[Download v1.0.2 (base release APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.0.2/open-pdf-reader-v1.0.2.apk)**
+**[Download v1.0.3 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.0.3/open-pdf-reader-v1.0.3.apk)**
 
 - Package: `org.opensource.pdfreader`
-- `versionCode 3` / `versionName 1.0.2` (base release)
+- `versionCode 4` / `versionName 1.0.3` (base release: [v1.0.2](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.0.2))
 - minSdk 26 (Android 8.0), targetSdk 34
-- SHA-256: `ac6fbe097f7795066e923f84013ad47c058e5da3e70794eb6fbed91e54cd8e93`
+- SHA-256: `b875c3e933a8249488fce6c4cd8c9ebf75e32091b9904ca468ef73e203d87b6b`
 - [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Release notes](RELEASE_NOTES.md)
 
 Install the APK directly on Android (allow installation from your file manager
@@ -66,7 +66,7 @@ Requirements: JDK 17+ (21 recommended), Android SDK platform 34 (`android.jar`),
 ```
 
 Output: `build/open-pdf-reader-signed.apk` (`org.opensource.pdfreader`,
-`versionCode 3`, `versionName 1.0.2`, minSdk 26, targetSdk 34).
+`versionCode 4`, `versionName 1.0.3`, minSdk 26, targetSdk 34).
 
 Dependency artifacts are pinned with SHA-256 in `scripts/fetch-deps.sh` and are
 not committed to the repository. The build signs with a local keystore at

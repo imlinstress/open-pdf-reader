@@ -327,7 +327,7 @@ public final class MainActivity extends Activity {
     private void showAbout() {
         dialogOpen = true;
         handler.removeCallbacks(hideChrome);
-        String msg = "Open PDF Reader 1.0.2 (versionCode 3)\n\n"
+        String msg = "Open PDF Reader 1.0.3 (versionCode 4)\n\n"
                 + "A clean-room, open-source PDF viewer.\n\n"
                 + "App code: MIT License.\n"
                 + "Third-party libraries (all permissively licensed):\n"

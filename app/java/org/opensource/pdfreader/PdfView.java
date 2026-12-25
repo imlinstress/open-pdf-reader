@@ -225,6 +225,9 @@ final class PdfView extends View {
                 Bitmap bitmap = controller != null ? controller.getCached(index) : null;
                 if (bitmap != null && !bitmap.isRecycled()) {
                     canvas.drawBitmap(bitmap, null, dstRect, bitmapPaint);
+                } else if (controller != null) {
+                    // Visible page with no cached bitmap: request (or retry) its render.
+                    controller.requestRender(index, renderTarget(index));
                 }
             }
         }
@@ -293,6 +296,10 @@ final class PdfView extends View {
         postInvalidateOnAnimation();
     }
 
+    private int renderTarget(int index) {
+        return Math.max(320, Math.min(3072, Math.round(1.25f * pageWidths[index])));
+    }
+
     private void requestVisibleRenders() {
         if (controller == null || rowCount == 0) return;
         int firstRow = findFirstRow(scrollY);
@@ -303,8 +310,12 @@ final class PdfView extends View {
             for (int i = 0; i < count; i++) {
                 int index = start + i;
                 if (index >= pageWidths.length) break;
-                int target = Math.max(320, Math.min(3072, Math.round(1.25f * pageWidths[index])));
-                controller.requestRender(index, target);
+                if (continuous) {
+                    float top = pageTops[index];
+                    float bottom = top + pageHeights[index];
+                    if (bottom < scrollY - gapPx || top > scrollY + viewportHeight + gapPx) continue;
+                }
+                controller.requestRender(index, renderTarget(index));
             }
         }
         int page = currentPageIndex();
@@ -404,6 +415,7 @@ final class PdfView extends View {
         if (scroller.computeScrollOffset()) {
             scrollX = Math.max(0f, Math.min(maxScrollX, scroller.getCurrX()));
             scrollY = Math.max(0f, Math.min(maxScrollY, scroller.getCurrY()));
+            requestVisibleRenders();
             postInvalidateOnAnimation();
         }
     }
@@ -427,6 +439,7 @@ final class PdfView extends View {
             if (scaleDetector.isInProgress()) return false;
             scrollX = Math.max(0f, Math.min(maxScrollX, scrollX + dx));
             scrollY = Math.max(0f, Math.min(maxScrollY, scrollY + dy));
+            requestVisibleRenders();
             postInvalidateOnAnimation();
             return true;
         }

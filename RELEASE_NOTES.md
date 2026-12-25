@@ -6,6 +6,27 @@ Android PDF reader. Version tags follow `vX.Y.Z` and match `versionName`;
 
 ---
 
+## v1.0.3 — Blank-page rendering fix (`versionCode 4`, 2026-12-25)
+
+### Fixed
+- Large/paged documents (e.g. `images_1798196374989.pdf`, 33 pages of 3968x5612
+  image scans) could show blank white pages even though the PDF loaded:
+  - Render bitmaps are now capped to half the LRU cache budget so they are never
+    evicted immediately after `cache.put()`.
+  - Visible pages request their render on draw and during scroll/fling, not only
+    on layout rebuild; evicted pages now redraw instead of staying blank.
+  - Only pages actually visible are queued, and duplicate in-flight render tasks
+    are suppressed.
+
+### Artifact
+- [open-pdf-reader-v1.0.3.apk](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.0.3/open-pdf-reader-v1.0.3.apk)
+- SHA-256: `b875c3e933a8249488fce6c4cd8c9ebf75e32091b9904ca468ef73e203d87b6b`
+- Signer certificate SHA-256:
+  `8e38eecf26829104f7cc310c46da7d92f4da2ca94bae16b8fac27d9abbf3e2c5`
+- `apksigner verify`: passed
+
+---
+
 ## v1.0.2 — Base release (`versionCode 3`, 2026-12-25)
 
 First public release. Clean-room implementation built from scratch; no code or

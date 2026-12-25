@@ -16,6 +16,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -35,6 +37,8 @@ class PdfController {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final LruCache<Integer, Bitmap> cache;
+    private final int maxBitmapBytes;
+    private final Set<Integer> pending = new HashSet<Integer>();
 
     private PdfiumCore core;
     private PdfDocument document;
@@ -47,7 +51,8 @@ class PdfController {
 
     PdfController(Context context) {
         this.context = context.getApplicationContext();
-        int budgetKb = Math.max(16 * 1024, (int) (Runtime.getRuntime().maxMemory() / 6 / 1024));
+        int budgetKb = Math.max(48 * 1024, (int) (Runtime.getRuntime().maxMemory() / 5 / 1024));
+        this.maxBitmapBytes = budgetKb * 1024 / 2;
         this.cache = new LruCache<Integer, Bitmap>(budgetKb) {
             @Override protected int sizeOf(Integer key, Bitmap value) {
                 return Math.max(1, value.getByteCount() / 1024);
@@ -76,6 +81,7 @@ class PdfController {
 
     synchronized void close() {
         generation++;
+        pending.clear();
         cache.evictAll();
         if (core != null && document != null) {
             try {
@@ -132,6 +138,7 @@ class PdfController {
                         pageWidths = widths;
                         pageHeights = heights;
                         lastRenderWidth = 0f;
+                        pending.clear();
                         cache.evictAll();
                     }
                     main.post(onOpened);
@@ -177,11 +184,12 @@ class PdfController {
         final int myGen;
         synchronized (this) {
             if (document == null || index < 0 || index >= pageCount) return;
-            if (cache.get(index) != null) return;
+            if (cache.get(index) != null || pending.contains(index)) return;
             if (lastRenderWidth > 0f && Math.abs(targetWidthPx - lastRenderWidth) > lastRenderWidth * 0.25f) {
                 cache.evictAll();
             }
             lastRenderWidth = targetWidthPx;
+            pending.add(index);
             myGen = generation;
         }
         executor.execute(new Runnable() {
@@ -192,8 +200,14 @@ class PdfController {
                 final int pageW;
                 final int pageH;
                 synchronized (PdfController.this) {
-                    if (myGen != generation || core == null || document == null) return;
-                    if (cache.get(index) != null) return;
+                    if (myGen != generation || core == null || document == null) {
+                        if (myGen == generation) pending.remove(index);
+                        return;
+                    }
+                    if (cache.get(index) != null) {
+                        pending.remove(index);
+                        return;
+                    }
                     doc = document;
                     pdfCore = core;
                     pageW = pageWidths[index];
@@ -201,7 +215,12 @@ class PdfController {
                 }
                 try {
                     pdfCore.openPage(doc, index);
-                    float scale = Math.max(0.05f, Math.min(4.0f, targetWidthPx / (float) pageW));
+                    float scale = Math.max(0.02f, Math.min(4.0f, targetWidthPx / (float) pageW));
+                    // Never allocate a bitmap larger than half the cache budget, otherwise
+                    // LruCache.put() would immediately evict it and the page would stay blank.
+                    float maxPixels = maxBitmapBytes / 4f;
+                    float pixelCapScale = (float) Math.sqrt(maxPixels / ((double) pageW * pageH));
+                    if (scale > pixelCapScale) scale = Math.max(0.02f, pixelCapScale);
                     int w = Math.max(1, Math.round(pageW * scale));
                     int h = Math.max(1, Math.round(pageH * scale));
                     bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -211,14 +230,16 @@ class PdfController {
                     bitmap = null;
                 }
                 final Bitmap rendered = bitmap;
-                if (rendered != null) {
+                synchronized (PdfController.this) {
+                    if (myGen == generation) pending.remove(index);
+                }
+                if (rendered != null && myGen == generation) {
                     synchronized (PdfController.this) {
-                        if (myGen != generation) return;
-                        cache.put(index, rendered);
+                        if (myGen == generation) cache.put(index, rendered);
                     }
                     main.post(new Runnable() {
                         @Override public void run() {
-                            callback.onRendered(index, rendered);
+                            if (callback != null) callback.onRendered(index, rendered);
                         }
                     });
                 }
