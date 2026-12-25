@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="toolbar_bg">#FF202124</color>
+    <color name="toolbar_text">#FFFFFFFF</color>
+    <color name="canvas_bg">#FF303236</color>
+    <color name="page_bg">#FFFFFFFF</color>
+    <color name="accent">#FF8AB4F8</color>
+</resources>

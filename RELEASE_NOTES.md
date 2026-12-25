@@ -1,0 +1,94 @@
+# Release Notes
+
+Open PDF Reader (`org.opensource.pdfreader`) — clean-room, permissively licensed
+Android PDF reader. Version tags follow `vX.Y.Z` and match `versionName`;
+`versionCode` increments by 1 on every release.
+
+---
+
+## v1.0.2 — Base release (`versionCode 3`, 2026-12-25)
+
+First public release. Clean-room implementation built from scratch; no code or
+assets from `com.pdfreader.app`.
+
+### Added
+- PDF viewer with continuous scroll and single-page layouts, pan, fling, and
+  pinch-to-zoom.
+- Fullscreen mode that hides the app toolbar and system bars; a single tap
+  briefly restores them so the app's own top-right menu button stays usable.
+- Double-tap to fit the page's text width to the display width, removing white
+  side margins (ink-bounds scan on the rendered page, clamped 1x–3x); double tap
+  again to restore the previous zoom.
+- PDF→CSV text export using positioned text extraction with column detection
+  from horizontal gaps; output saved to `Download/OpenPdfReader/`.
+- Menu: Full screen / Exit full screen, Continuous / Single page, Export CSV,
+  Open another PDF, Licenses, About (version and licenses).
+- In-app crash diagnostics written to `Download/OpenPdfReader/crash-*.log`.
+
+### Fixed (Android 15/16 compatibility)
+- `PdfiumCore.newDocument(ParcelFileDescriptor)` failed on Android 16 because
+  `ParcelFileDescriptor.descriptor` was removed; PDFs are now loaded via
+  `newDocument(byte[])` with a strong reference to the data for the document's
+  lifetime.
+- Bundled `android.support.v4.util.*` (`ArrayMap`, required by
+  `com.shockwave.pdfium.PdfDocument`) from `support-compat:27.1.1`.
+- Pages are opened with `openPage()` before width/height queries and rendering.
+- Bundled PDFBox-Android's `assets/` (cmap and glyphlist resources) and
+  initialize `PDFBoxResourceLoader` so CSV export works reliably.
+- Catch `Throwable` in CSV export and log failures instead of terminating the
+  app process.
+
+### Artifact
+- [open-pdf-reader-v1.0.2.apk](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.0.2/open-pdf-reader-v1.0.2.apk)
+- SHA-256: `ac6fbe097f7795066e923f84013ad47c058e5da3e70794eb6fbed91e54cd8e93`
+- Signer certificate SHA-256:
+  `8e38eecf26829104f7cc310c46da7d92f4da2ca94bae16b8fac27d9abbf3e2c5`
+- `apksigner verify`: passed
+
+---
+
+## Upcoming releases
+
+### Planned roadmap (not yet released)
+- **v1.1.0 (planned)** — page navigation (jump to page / page indicator),
+  remember last opened document and page position, text search.
+- **v1.2.0 (planned)** — configurable CSV column separator and export options,
+  document metadata/bookmarks view, dark theme.
+- **Maintenance releases** — Android API compatibility fixes, dependency
+  security updates, and rendering/performance improvements.
+
+### Template for future release notes
+
+Copy this block into `RELEASE_NOTES.md` above the previous release and use the
+same text as the GitHub release body:
+
+```markdown
+## vX.Y.Z — Short title (`versionCode N`, YYYY-MM-DD)
+
+### Added
+- ...
+
+### Changed
+- ...
+
+### Fixed
+- ...
+
+### Artifact
+- [open-pdf-reader-vX.Y.Z.apk](https://github.com/imlinstress/open-pdf-reader/releases/download/vX.Y.Z/open-pdf-reader-vX.Y.Z.apk)
+- SHA-256: `<sha256sum>`
+- Signer certificate SHA-256: `<apksigner verify --print-certs>`
+```
+
+### Release checklist
+1. Bump `--version-code` and `--version-name` in `build.sh`, the About dialog in
+   `MainActivity.java`, and the header in `CrashLog.java`.
+2. Run `./build.sh` and `apksigner verify --print-certs build/open-pdf-reader-signed.apk`.
+3. Test on device: open a PDF from the picker, fullscreen chrome, double-tap fit
+   width, About/Licenses, and PDF→CSV export.
+4. Add the release notes to `RELEASE_NOTES.md` and update README's download link
+   and SHA-256.
+5. Tag `vX.Y.Z`, create a GitHub release with the signed APK attached, and mark
+   it as latest.
+6. Keep the same signing keystore so existing installs upgrade without
+   uninstalling.

@@ -1,0 +1,84 @@
+# Open PDF Reader
+
+A clean-room, open-source PDF reader for Android, written from scratch with no
+code, patches, or assets taken from `com.pdfreader.app`. All third-party
+dependencies are permissively licensed (MIT / Apache-2.0 / BSD-3-Clause /
+Bouncy Castle License), so the project can be published and distributed freely
+with the notices in [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+## Download
+
+**[Download v1.0.2 (base release APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.0.2/open-pdf-reader-v1.0.2.apk)**
+
+- Package: `org.opensource.pdfreader`
+- `versionCode 3` / `versionName 1.0.2` (base release)
+- minSdk 26 (Android 8.0), targetSdk 34
+- SHA-256: `ac6fbe097f7795066e923f84013ad47c058e5da3e70794eb6fbed91e54cd8e93`
+- [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Release notes](RELEASE_NOTES.md)
+
+Install the APK directly on Android (allow installation from your file manager
+or browser). This is a separate app from `com.pdfreader.app`, with its own
+package name and signing key, so both can be installed side by side.
+
+## Features
+
+- Open PDFs from the file picker, `ACTION_VIEW`, or `ACTION_SEND`
+- Continuous scroll or single-page layout
+- Pan, fling, and pinch-to-zoom
+- Double tap: fit the page's text width to the display width (removes white side
+  margins by scanning the rendered bitmap's ink bounds, clamped 1x-3x); double tap
+  again restores the previous zoom
+- Full screen: hides the app toolbar and system bars; one tap on the document
+  briefly brings them back (3.5 s) so the app's own top-right menu button is usable
+- Menu: Full screen / Exit full screen, Continuous / Single page, Export text to
+  CSV, Open another PDF, Licenses, About (version and licenses)
+- PDF text to CSV export using positioned text extraction (columns detected from
+  horizontal gaps); saved to `Download/OpenPdfReader/`
+- On-device crash diagnostics written to `Download/OpenPdfReader/crash-*.log`
+
+## Privacy
+
+No network access, no ads, no analytics, no account. PDFs and exported CSV files
+stay on your device. The app only reads the PDF you choose and writes CSV/crash
+logs to public `Download/OpenPdfReader/`.
+
+## Dependencies (all permissive)
+
+| Component | License | Purpose |
+|---|---|---|
+| pdfium-android 1.9.0 | Apache-2.0 | PDF rendering (native PDFium, BSD-3-Clause) |
+| PDFBox-Android 2.0.27.0 | Apache-2.0 | Positioned text extraction for CSV; ships cmap/glyphlist assets |
+| Bouncy Castle 1.72 | Bouncy Castle License (MIT-style) | PDFBox crypto dependency |
+| Android Support Compat 27.1.1 (`android.support.v4.util.*`) | Apache-2.0 | `ArrayMap` required by pdfium-android `PdfDocument` |
+| This app's code | MIT | Viewer UI and gestures |
+
+No AGPL, GPL, or proprietary components. Full license texts are shipped in
+`app/assets/` and viewable in the app under "Licenses".
+
+## Build from source
+
+Requirements: JDK 17+ (21 recommended), Android SDK platform 34 (`android.jar`),
+`aapt2`, `d8`, `zipalign`, `apksigner`, `keytool`, `zip`, `python3`, `curl`.
+
+```bash
+./scripts/fetch-deps.sh   # download and verify pinned dependency artifacts
+./build.sh
+```
+
+Output: `build/open-pdf-reader-signed.apk` (`org.opensource.pdfreader`,
+`versionCode 3`, `versionName 1.0.2`, minSdk 26, targetSdk 34).
+
+Dependency artifacts are pinned with SHA-256 in `scripts/fetch-deps.sh` and are
+not committed to the repository. The build signs with a local keystore at
+`keystore/open-pdf-reader.jks`; the keystore is **not** included in this repo.
+Set `KEYSTORE`, `KS_ALIAS`, and `KS_PASS` in the environment to use your own
+release key before distributing independently.
+
+## Releases
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for notes on the current base release,
+the release checklist for upcoming versions, and the planned roadmap.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party notices are in [NOTICE](NOTICE).

@@ -1,0 +1,26 @@
+# Build output
+/build/
+
+# Private signing key — never commit
+/keystore/*.jks
+/keystore/*.keystore
+
+# Third-party binaries (pinned and fetched via scripts/fetch-deps.sh)
+/deps/*.aar
+/deps/*.jar
+/deps/*_extract/
+/deps/jni_check/
+/deps/tmp.aar
+/deps/tmp_classes.jar
+/deps/support_27_extract/
+/deps/support_cu_extract/
+/deps/support_extract/
+/deps/support-fragment_extract/
+/deps/support-core-ui_extract/
+/deps/support-media-compat_extract/
+/deps/support_min/*.jar
+
+# Local tools / scratch
+*.log
+*.apk
+!/releases/*.apk

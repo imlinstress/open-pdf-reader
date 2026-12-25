@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Open PDF Reader</string>
+    <string name="menu_fullscreen">Full screen</string>
+    <string name="menu_exit_fullscreen">Exit full screen</string>
+    <string name="menu_continuous">Continuous pages</string>
+    <string name="menu_single">Single page</string>
+    <string name="menu_export_csv">Export text to CSV</string>
+    <string name="menu_open">Open another PDF</string>
+    <string name="menu_about">About</string>
+    <string name="menu_licenses">Licenses</string>
+    <string name="open_pdf">Open PDF</string>
+    <string name="no_document">No document loaded</string>
+</resources>

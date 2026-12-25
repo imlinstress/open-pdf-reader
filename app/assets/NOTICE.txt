@@ -1,0 +1,44 @@
+Open PDF Reader - Third-Party Notices
+=====================================
+
+This application is original code licensed under the MIT License (see LICENSE).
+It does not include any code, resources, or assets from com.pdfreader.app.
+
+The following open-source libraries are bundled in the built APK. Each is
+permissively licensed; their copyright notices and license texts must be
+retained when redistributing the APK or its source.
+
+1. PdfiumAndroid (com.github.barteksc:pdfium-android:1.9.0)
+   Copyright (c) Bartosz Schiller and contributors
+   License: Apache License, Version 2.0
+   https://www.apache.org/licenses/LICENSE-2.0
+   https://github.com/barteksc/PdfiumAndroid
+
+2. PDFium (native PDF rendering engine inside pdfium-android)
+   Copyright (c) Google Inc. and PDFium contributors
+   License: BSD 3-Clause License
+   https://pdfium.googlesource.com/pdfium/+/main/LICENSE
+
+3. PdfBox-Android (com.tom-roush:pdfbox-android:2.0.27.0)
+   Copyright (c) The Apache Software Foundation and Tom Roush
+   License: Apache License, Version 2.0
+   https://www.apache.org/licenses/LICENSE-2.0
+   https://github.com/TomRoush/PdfBox-Android
+
+4. Bouncy Castle (bcprov / bcpkix / bcutil 1.72)
+   Copyright (c) Bouncy Castle Inc.
+   License: Bouncy Castle License (MIT-style permissive license)
+   https://www.bouncycastle.org/licence.html
+
+5. Android Support Compat (com.android.support:support-compat:27.1.1)
+   Copyright (c) The Android Open Source Project / The Apache Software Foundation
+   License: Apache License, Version 2.0
+   https://www.apache.org/licenses/LICENSE-2.0
+   Only android.support.v4.util.* (ArrayMap and its helpers) is bundled, to
+   satisfy pdfium-android's PdfDocument dependency.
+
+Android platform APIs are used under the Apache License, Version 2.0.
+
+Full license texts are packaged in the APK under assets/LICENSE.txt,
+assets/NOTICE.txt, assets/APACHE-2.0.txt, assets/PDFIUM-BSD.txt and
+assets/BOUNCYCASTLE-LICENSE.txt, and are viewable from the app menu ("Licenses").
