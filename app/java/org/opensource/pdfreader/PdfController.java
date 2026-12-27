@@ -18,8 +18,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Thread-safe wrapper around pdfium-android for loading PDFs and caching rendered pages.
@@ -77,6 +80,52 @@ class PdfController {
 
     synchronized Bitmap getCached(int index) {
         return cache.get(index);
+    }
+
+    /** Raw bytes of the currently opened PDF, used by print, share, search and read-aloud. */
+    synchronized byte[] getDocumentBytes() {
+        return documentBytes;
+    }
+
+    /** Renders a small page thumbnail for the page-thumbnails picker (blocking, up to 8 s). */
+    Bitmap renderThumbnail(final int index, final int targetWidthPx) {
+        final int myGen;
+        synchronized (this) {
+            if (document == null || index < 0 || index >= pageCount) return null;
+            myGen = generation;
+        }
+        Future<Bitmap> task = executor.submit(new Callable<Bitmap>() {
+            @Override public Bitmap call() {
+                PdfDocument doc;
+                PdfiumCore pdfCore;
+                int pageW;
+                int pageH;
+                synchronized (PdfController.this) {
+                    if (myGen != generation || document == null || core == null) return null;
+                    doc = document;
+                    pdfCore = core;
+                    pageW = pageWidths[index];
+                    pageH = pageHeights[index];
+                }
+                try {
+                    pdfCore.openPage(doc, index);
+                    float scale = Math.max(0.02f, Math.min(1.0f, targetWidthPx / (float) pageW));
+                    int w = Math.max(1, Math.round(pageW * scale));
+                    int h = Math.max(1, Math.round(pageH * scale));
+                    Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    pdfCore.renderPageBitmap(doc, bm, index, 0, 0, w, h, false);
+                    return bm;
+                } catch (Throwable e) {
+                    CrashLog.write(context, e);
+                    return null;
+                }
+            }
+        });
+        try {
+            return task.get(8L, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     synchronized void close() {

@@ -6,6 +6,38 @@ Android PDF reader. Version tags follow `vX.Y.Z` and match `versionName`;
 
 ---
 
+## v1.1.0 — Full reader menu (`versionCode 5`, 2026-12-27)
+
+### Added
+- Complete "More options" menu matching the functionality of the PDF reader
+  menu built on this device:
+  - Full screen / Exit full screen
+  - Night mode / Turn off night mode (inverted page rendering + dark canvas)
+  - Theme (System / Light / Dark) for the toolbar and system status bar
+  - Page layout: Continuous, Single page, Two-page view (facing pages)
+  - Go to page (page number dialog)
+  - Page thumbnails (grid picker, tap to jump)
+  - Find in document (full-text search across all pages with result snippets)
+  - Contents (PDF outline/bookmarks with nested indentation, tap to jump)
+  - Bookmark this page / Remove bookmark and Bookmarks list
+  - Read page aloud / Stop reading (Android TextToSpeech)
+  - Print (Android system print service, feeding the original PDF bytes)
+  - Share PDF (cache-only `PdfFileProvider`, `org.opensource.pdfreader.fileprovider`)
+  - PDF to CSV (existing positioned-text export)
+  - Open PDF, Licenses, About
+- Persisted theme mode, night mode, and per-document bookmarks in
+  `pdf_reader_prefs`.
+- Fixed `goToPage` to honor the current layout (continuous, single, two-page).
+
+### Artifact
+- [open-pdf-reader-v1.1.0.apk](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.0/open-pdf-reader-v1.1.0.apk)
+- SHA-256: `45a7ab072a8cb1901bfebc4ef8418c3e18bb08e75bd157f588836b476f0fcb5e`
+- Signer certificate SHA-256:
+  `8e38eecf26829104f7cc310c46da7d92f4da2ca94bae16b8fac27d9abbf3e2c5`
+- `apksigner verify`: passed
+
+---
+
 ## v1.0.3 — Blank-page rendering fix (`versionCode 4`, 2026-12-25)
 
 ### Fixed
@@ -71,10 +103,8 @@ assets from `com.pdfreader.app`.
 ## Upcoming releases
 
 ### Planned roadmap (not yet released)
-- **v1.1.0 (planned)** — page navigation (jump to page / page indicator),
-  remember last opened document and page position, text search.
-- **v1.2.0 (planned)** — configurable CSV column separator and export options,
-  document metadata/bookmarks view, dark theme.
+- **v1.2.0 (planned)** — remember last opened document and page position,
+  configurable CSV column separator and export options, document metadata view.
 - **Maintenance releases** — Android API compatibility fixes, dependency
   security updates, and rendering/performance improvements.
 

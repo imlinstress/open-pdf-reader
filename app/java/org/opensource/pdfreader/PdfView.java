@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
@@ -34,6 +36,7 @@ final class PdfView extends View {
     private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint statusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint statusBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final ColorMatrixColorFilter nightFilter;
     private final RectF dstRect = new RectF();
     private final RectF statusRect = new RectF();
     private final OverScroller scroller;
@@ -43,6 +46,8 @@ final class PdfView extends View {
     private PdfController controller;
     private TapListener tapListener;
     private boolean continuous = true;
+    private boolean twoPage = false;
+    private boolean nightMode = false;
     private float zoom = 1.0f;
     private float zoomBeforeFitWidth = 2.5f;
     private boolean fitWidthActive = false;
@@ -80,6 +85,13 @@ final class PdfView extends View {
         statusPaint.setColor(Color.WHITE);
         statusPaint.setTextSize(14f * context.getResources().getDisplayMetrics().density);
         statusBgPaint.setColor(Color.argb(170, 0, 0, 0));
+        ColorMatrix invert = new ColorMatrix(new float[]{
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f
+        });
+        nightFilter = new ColorMatrixColorFilter(invert);
         gapPx = GAP_DP * context.getResources().getDisplayMetrics().density;
         scroller = new OverScroller(context);
         gestureDetector = new GestureDetector(context, new Gestures());
@@ -121,6 +133,34 @@ final class PdfView extends View {
         return continuous;
     }
 
+    void setTwoPage(boolean on) {
+        if (twoPage == on) return;
+        twoPage = on;
+        fitWidthActive = false;
+        scrollY = 0f;
+        rebuildLayout();
+        requestVisibleRenders();
+        invalidate();
+    }
+
+    boolean isTwoPage() {
+        return twoPage;
+    }
+
+    void setNightMode(boolean on) {
+        if (nightMode == on) return;
+        nightMode = on;
+        backgroundPaint.setColor(on ? Color.rgb(20, 20, 22)
+                : getResources().getColor(R.color.canvas_bg));
+        pagePaint.setColor(on ? Color.BLACK : getResources().getColor(R.color.page_bg));
+        bitmapPaint.setColorFilter(on ? nightFilter : null);
+        invalidate();
+    }
+
+    boolean isNightMode() {
+        return nightMode;
+    }
+
     float getZoom() {
         return zoom;
     }
@@ -131,9 +171,14 @@ final class PdfView extends View {
 
     void goToPage(int index) {
         if (controller == null || index < 0 || index >= controller.getPageCount()) return;
-        int row = continuous ? index : index;
-        if (row < 0 || row >= rowCount) return;
-        scrollY = Math.max(0f, Math.min(maxScrollY, rowTops[row]));
+        float targetY = 0f;
+        if (continuous) {
+            targetY = pageTops[index];
+        } else {
+            int row = index / (twoPage ? 2 : 1);
+            if (row >= 0 && row < rowCount) targetY = rowTops[row];
+        }
+        scrollY = Math.max(0f, Math.min(maxScrollY, targetY));
         scrollX = 0f;
         scroller.forceFinished(true);
         requestVisibleRenders();
@@ -159,13 +204,14 @@ final class PdfView extends View {
         pageLefts = new float[count];
         pageWidths = new float[count];
         pageHeights = new float[count];
-        rowCount = continuous ? 1 : count;
+        int pagesPerRow = twoPage ? 2 : 1;
+        rowCount = (continuous && !twoPage) ? 1 : (count + pagesPerRow - 1) / pagesPerRow;
         rowTops = new int[rowCount];
         rowHeights = new int[rowCount];
         rowFirstPage = new int[rowCount];
         rowPageCount = new int[rowCount];
 
-        if (continuous) {
+        if (continuous && !twoPage) {
             rowFirstPage[0] = 0;
             rowPageCount[0] = count;
             float y = 0f;
@@ -181,20 +227,32 @@ final class PdfView extends View {
             rowHeights[0] = Math.round(contentHeight);
         } else {
             float y = 0f;
-            for (int i = 0; i < count; i++) {
-                float h = contentWidth * controller.getPageHeight(i) / (float) controller.getPageWidth(i);
-                float rowH = Math.max(viewportHeight, h + gapPx);
-                rowTops[i] = Math.round(y);
-                rowHeights[i] = Math.round(rowH);
-                rowFirstPage[i] = i;
-                rowPageCount[i] = 1;
-                pageLefts[i] = 0f;
-                pageWidths[i] = contentWidth;
-                pageHeights[i] = h;
-                pageTops[i] = y + (rowH - h) / 2f;
+            for (int r = 0; r < rowCount; r++) {
+                int start = r * pagesPerRow;
+                int n = Math.min(pagesPerRow, count - start);
+                rowFirstPage[r] = start;
+                rowPageCount[r] = n;
+                float slotW = n == 1 ? contentWidth : Math.max(1f, (contentWidth - gapPx) * 0.5f);
+                float rowContentH = 0f;
+                for (int k = 0; k < n; k++) {
+                    int i = start + k;
+                    float h = slotW * controller.getPageHeight(i) / (float) controller.getPageWidth(i);
+                    pageLefts[i] = k * (slotW + gapPx);
+                    pageWidths[i] = slotW;
+                    pageHeights[i] = h;
+                    if (h > rowContentH) rowContentH = h;
+                }
+                float rowH = continuous ? (rowContentH + gapPx)
+                        : Math.max(viewportHeight, rowContentH + gapPx);
+                rowTops[r] = Math.round(y);
+                rowHeights[r] = Math.round(rowH);
+                for (int k = 0; k < n; k++) {
+                    int i = start + k;
+                    pageTops[i] = y + (rowH - gapPx - pageHeights[i]) * 0.5f;
+                }
                 y += rowH;
             }
-            contentHeight = Math.max(viewportHeight, y);
+            contentHeight = Math.max(viewportHeight, continuous ? y - gapPx : y);
         }
         maxScrollX = Math.max(0f, contentWidth - viewportWidth);
         maxScrollY = Math.max(0f, contentHeight - viewportHeight);

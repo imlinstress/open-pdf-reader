@@ -8,12 +8,12 @@ with the notices in [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
 ## Download
 
-**[Download v1.0.3 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.0.3/open-pdf-reader-v1.0.3.apk)**
+**[Download v1.1.0 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.0/open-pdf-reader-v1.1.0.apk)**
 
 - Package: `org.opensource.pdfreader`
-- `versionCode 4` / `versionName 1.0.3` (base release: [v1.0.2](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.0.2))
+- `versionCode 5` / `versionName 1.1.0` (previous: [v1.0.3](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.0.3))
 - minSdk 26 (Android 8.0), targetSdk 34
-- SHA-256: `b875c3e933a8249488fce6c4cd8c9ebf75e32091b9904ca468ef73e203d87b6b`
+- SHA-256: `45a7ab072a8cb1901bfebc4ef8418c3e18bb08e75bd157f588836b476f0fcb5e`
 - [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Release notes](RELEASE_NOTES.md)
 
 Install the APK directly on Android (allow installation from your file manager
@@ -23,24 +23,30 @@ package name and signing key, so both can be installed side by side.
 ## Features
 
 - Open PDFs from the file picker, `ACTION_VIEW`, or `ACTION_SEND`
-- Continuous scroll or single-page layout
+- Page layouts: Continuous, Single page, Two-page view
+- Night mode (inverted page rendering) and Theme (System / Light / Dark)
 - Pan, fling, and pinch-to-zoom
 - Double tap: fit the page's text width to the display width (removes white side
   margins by scanning the rendered bitmap's ink bounds, clamped 1x-3x); double tap
   again restores the previous zoom
 - Full screen: hides the app toolbar and system bars; one tap on the document
   briefly brings them back (3.5 s) so the app's own top-right menu button is usable
-- Menu: Full screen / Exit full screen, Continuous / Single page, Export text to
-  CSV, Open another PDF, Licenses, About (version and licenses)
+- Full "More options" menu: Full screen / Exit full screen, Night mode /
+  Turn off night mode, Theme (System/Light/Dark), Page layout (Continuous /
+  Single page / Two-page view), Go to page, Page thumbnails, Find in document,
+  Contents, Bookmark this page / Remove bookmark, Bookmarks, Read page aloud /
+  Stop reading, Print, Share PDF, PDF to CSV, Open PDF, Licenses, About
+- Print via Android's system print service; share PDF via a cache-only
+  `ContentProvider` (`org.opensource.pdfreader.fileprovider`)
 - PDF text to CSV export using positioned text extraction (columns detected from
   horizontal gaps); saved to `Download/OpenPdfReader/`
 - On-device crash diagnostics written to `Download/OpenPdfReader/crash-*.log`
 
 ## Privacy
 
-No network access, no ads, no analytics, no account. PDFs and exported CSV files
-stay on your device. The app only reads the PDF you choose and writes CSV/crash
-logs to public `Download/OpenPdfReader/`.
+No network access, no ads, no analytics, no account. PDFs, printed/shared copies,
+and exported CSV files stay on your device. The app only reads the PDF you choose
+and writes CSV/crash logs to public `Download/OpenPdfReader/`.
 
 ## Dependencies (all permissive)
 
@@ -66,7 +72,7 @@ Requirements: JDK 17+ (21 recommended), Android SDK platform 34 (`android.jar`),
 ```
 
 Output: `build/open-pdf-reader-signed.apk` (`org.opensource.pdfreader`,
-`versionCode 4`, `versionName 1.0.3`, minSdk 26, targetSdk 34).
+`versionCode 5`, `versionName 1.1.0`, minSdk 26, targetSdk 34).
 
 Dependency artifacts are pinned with SHA-256 in `scripts/fetch-deps.sh` and are
 not committed to the repository. The build signs with a local keystore at
