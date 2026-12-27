@@ -23,7 +23,7 @@ final class CrashLog {
         try {
             StringWriter sw = new StringWriter();
             PrintWriter pw = new PrintWriter(sw);
-            pw.write("Open PDF Reader 1.1.0 (versionCode 5)\n");
+            pw.write("Open PDF Reader 1.1.1 (versionCode 6)\n");
             pw.write("Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")\n");
             pw.write("Time: " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()) + "\n");
             if (t != null) t.printStackTrace(pw);

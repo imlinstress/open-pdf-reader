@@ -6,6 +6,24 @@ Android PDF reader. Version tags follow `vX.Y.Z` and match `versionName`;
 
 ---
 
+## v1.1.1 — Toolbar overlap fix (`versionCode 6`, 2026-12-27)
+
+### Fixed
+- The top toolbar (with the "More options" menu button) no longer covers the top
+  of the displayed PDF page. The root layout is now a vertical `LinearLayout`:
+  the 48 dp toolbar sits above the `PdfView` (weight 1) instead of overlaying it,
+  so the whole page is visible with the toolbar shown. In full screen, hiding the
+  toolbar lets the viewer expand to the full display height as before.
+
+### Artifact
+- [open-pdf-reader-v1.1.1.apk](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.1/open-pdf-reader-v1.1.1.apk)
+- SHA-256: `10d2fb7212745f22c228da61375df3a12913d82627e6db7afdbbc63c6cb3f925`
+- Signer certificate SHA-256:
+  `8e38eecf26829104f7cc310c46da7d92f4da2ca94bae16b8fac27d9abbf3e2c5`
+- `apksigner verify`: passed
+
+---
+
 ## v1.1.0 — Full reader menu (`versionCode 5`, 2026-12-27)
 
 ### Added

@@ -108,12 +108,9 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         float d = getResources().getDisplayMetrics().density;
 
-        FrameLayout root = new FrameLayout(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(getResources().getColor(R.color.canvas_bg));
-
-        pdfView = new PdfView(this);
-        root.addView(pdfView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         toolbar = new LinearLayout(this);
         toolbar.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
@@ -139,8 +136,13 @@ public final class MainActivity extends Activity {
         });
         toolbar.addView(menuButton, new LinearLayout.LayoutParams(tap, tap));
 
-        root.addView(toolbar, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, (int) (48 * d), Gravity.TOP));
+        int toolbarHeight = (int) (48 * d);
+        root.addView(toolbar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight));
+
+        pdfView = new PdfView(this);
+        root.addView(pdfView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
         applyTheme();
 
@@ -881,7 +883,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Open PDF Reader 1.1.0 (versionCode 5)\n\n"
+        String msg = "Open PDF Reader 1.1.1 (versionCode 6)\n\n"
                 + "A clean-room, open-source PDF viewer.\n\n"
                 + "Menu: full screen, night mode, theme, page layout (continuous / single / two-page), "
                 + "go to page, page thumbnails, find in document, contents, bookmarks, read aloud, "

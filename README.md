@@ -8,12 +8,12 @@ with the notices in [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
 ## Download
 
-**[Download v1.1.0 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.0/open-pdf-reader-v1.1.0.apk)**
+**[Download v1.1.1 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.1/open-pdf-reader-v1.1.1.apk)**
 
 - Package: `org.opensource.pdfreader`
-- `versionCode 5` / `versionName 1.1.0` (previous: [v1.0.3](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.0.3))
+- `versionCode 6` / `versionName 1.1.1` (previous: [v1.1.0](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.1.0))
 - minSdk 26 (Android 8.0), targetSdk 34
-- SHA-256: `45a7ab072a8cb1901bfebc4ef8418c3e18bb08e75bd157f588836b476f0fcb5e`
+- SHA-256: `10d2fb7212745f22c228da61375df3a12913d82627e6db7afdbbc63c6cb3f925`
 - [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Release notes](RELEASE_NOTES.md)
 
 Install the APK directly on Android (allow installation from your file manager
@@ -72,7 +72,7 @@ Requirements: JDK 17+ (21 recommended), Android SDK platform 34 (`android.jar`),
 ```
 
 Output: `build/open-pdf-reader-signed.apk` (`org.opensource.pdfreader`,
-`versionCode 5`, `versionName 1.1.0`, minSdk 26, targetSdk 34).
+`versionCode 6`, `versionName 1.1.1`, minSdk 26, targetSdk 34).
 
 Dependency artifacts are pinned with SHA-256 in `scripts/fetch-deps.sh` and are
 not committed to the repository. The build signs with a local keystore at
