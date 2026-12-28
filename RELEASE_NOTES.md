@@ -6,6 +6,28 @@ Android PDF reader. Version tags follow `vX.Y.Z` and match `versionName`;
 
 ---
 
+## v1.1.2 — System PDF renderer (`versionCode 7`, 2026-12-28)
+
+### Fixed
+- Large / complex PDFs (reported with *Learn Docker in a Month of Lunches,
+  Second Edition*, 490 pages, 15 MB) could display blank white pages in the
+  viewer. Page rendering now uses Android's system
+  `android.graphics.pdf.PdfRenderer` on a private seekable cache file instead
+  of the bundled pdfium-android 1.9.0 native libraries, whose older PDFium
+  build was unreliable with this file on Android 16.
+- Removed the bundled `pdfium-android` and `support-util` dependencies and
+  their native `.so` libraries from the APK, reducing size and eliminating the
+  native crash risk.
+
+### Artifact
+- [open-pdf-reader-v1.1.2.apk](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.2/open-pdf-reader-v1.1.2.apk)
+- SHA-256: `ff6db5f8764f3f73ba975bd2bb52d6e6f40d18c50961c12174bb7a4b0c563d47`
+- Signer certificate SHA-256:
+  `8e38eecf26829104f7cc310c46da7d92f4da2ca94bae16b8fac27d9abbf3e2c5`
+- `apksigner verify`: passed
+
+---
+
 ## v1.1.1 — Toolbar overlap fix (`versionCode 6`, 2026-12-27)
 
 ### Fixed

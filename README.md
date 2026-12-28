@@ -8,12 +8,12 @@ with the notices in [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
 ## Download
 
-**[Download v1.1.1 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.1/open-pdf-reader-v1.1.1.apk)**
+**[Download v1.1.2 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.2/open-pdf-reader-v1.1.2.apk)**
 
 - Package: `org.opensource.pdfreader`
-- `versionCode 6` / `versionName 1.1.1` (previous: [v1.1.0](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.1.0))
+- `versionCode 7` / `versionName 1.1.2` (previous: [v1.1.1](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.1.1))
 - minSdk 26 (Android 8.0), targetSdk 34
-- SHA-256: `10d2fb7212745f22c228da61375df3a12913d82627e6db7afdbbc63c6cb3f925`
+- SHA-256: `ff6db5f8764f3f73ba975bd2bb52d6e6f40d18c50961c12174bb7a4b0c563d47`
 - [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Release notes](RELEASE_NOTES.md)
 
 Install the APK directly on Android (allow installation from your file manager
@@ -52,10 +52,9 @@ and writes CSV/crash logs to public `Download/OpenPdfReader/`.
 
 | Component | License | Purpose |
 |---|---|---|
-| pdfium-android 1.9.0 | Apache-2.0 | PDF rendering (native PDFium, BSD-3-Clause) |
 | PDFBox-Android 2.0.27.0 | Apache-2.0 | Positioned text extraction for CSV; ships cmap/glyphlist assets |
 | Bouncy Castle 1.72 | Bouncy Castle License (MIT-style) | PDFBox crypto dependency |
-| Android Support Compat 27.1.1 (`android.support.v4.util.*`) | Apache-2.0 | `ArrayMap` required by pdfium-android `PdfDocument` |
+| Android platform `android.graphics.pdf.PdfRenderer` | Apache-2.0 | System PDF rendering (no bundled native PDF library) |
 | This app's code | MIT | Viewer UI and gestures |
 
 No AGPL, GPL, or proprietary components. Full license texts are shipped in
@@ -72,7 +71,7 @@ Requirements: JDK 17+ (21 recommended), Android SDK platform 34 (`android.jar`),
 ```
 
 Output: `build/open-pdf-reader-signed.apk` (`org.opensource.pdfreader`,
-`versionCode 6`, `versionName 1.1.1`, minSdk 26, targetSdk 34).
+`versionCode 7`, `versionName 1.1.2`, minSdk 26, targetSdk 34).
 
 Dependency artifacts are pinned with SHA-256 in `scripts/fetch-deps.sh` and are
 not committed to the repository. The build signs with a local keystore at

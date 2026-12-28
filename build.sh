@@ -14,21 +14,20 @@ KS_ALIAS="${KS_ALIAS:-openpdfreader}"
 KS_PASS="${KS_PASS:-openpdfreader123}"
 
 rm -rf build
-mkdir -p build/gen build/classes build/apk build/deps/pdfium build/deps/pdfbox
+mkdir -p build/gen build/classes build/apk build/deps/pdfbox
 
 echo "[1/6] Compiling resources..."
 "$AAPT2" compile --dir app/res -o build/res.zip
 "$AAPT2" link -o build/base.apk -I "$ANDROID_JAR" \
     --manifest app/AndroidManifest.xml -R build/res.zip --auto-add-overlay \
     --java build/gen --min-sdk-version 26 --target-sdk-version 34 \
-    --version-code 6 --version-name 1.1.1
+    --version-code 7 --version-name 1.1.2
 
 echo "[2/6] Extracting dependency classes..."
-unzip -oq deps/pdfium-android-1.9.0.aar classes.jar -d build/deps/pdfium
 unzip -oq deps/pdfbox-android-2.0.27.0.aar classes.jar -d build/deps/pdfbox
 
 echo "[3/6] Compiling Java..."
-CP="$ANDROID_JAR:build/deps/pdfium/classes.jar:build/deps/pdfbox/classes.jar:deps/support_min/support-util.jar"
+CP="$ANDROID_JAR:build/deps/pdfbox/classes.jar"
 for jar in deps/bc*-1.72.jar; do CP="$CP:$jar"; done
 javac -source 8 -target 8 -encoding UTF-8 -classpath "$CP" -d build/classes \
     $(find build/gen app/java -name '*.java')
@@ -36,8 +35,7 @@ javac -source 8 -target 8 -encoding UTF-8 -classpath "$CP" -d build/classes \
 echo "[4/6] Dexing..."
 (cd build/classes && zip -q -r ../classes.jar .)
 "$D8" --min-api 26 --lib "$ANDROID_JAR" --output build/apk \
-    build/classes.jar build/deps/pdfium/classes.jar build/deps/pdfbox/classes.jar \
-    deps/support_min/support-util.jar deps/bc*-1.72.jar
+    build/classes.jar build/deps/pdfbox/classes.jar deps/bc*-1.72.jar
 
 echo "[5/6] Packaging APK..."
 python3 scripts/pack.py

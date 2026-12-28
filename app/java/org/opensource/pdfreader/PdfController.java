@@ -1,19 +1,21 @@
 package org.opensource.pdfreader;
 
+import android.content.ContentUris;
 import android.content.Context;
+import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.provider.MediaStore;
 import android.util.LruCache;
-
-import com.shockwave.pdfium.PdfDocument;
-import com.shockwave.pdfium.PdfiumCore;
-import com.shockwave.pdfium.util.Size;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
@@ -25,11 +27,12 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Thread-safe wrapper around pdfium-android for loading PDFs and caching rendered pages.
- * All native Pdfium calls happen on a single background executor thread.
+ * Thread-safe wrapper around Android's system PdfRenderer for page sizing and rendering.
+ * All native PdfRenderer calls happen on a single background executor thread.
  *
- * Uses newDocument(byte[]) instead of newDocument(ParcelFileDescriptor): the latter relies on
- * reflectively reading ParcelFileDescriptor.descriptor, which was removed in Android 15/16.
+ * The opened PDF's bytes are kept for print, share, search and read-aloud, and written to a
+ * private cache file so PdfRenderer gets a stable seekable ParcelFileDescriptor even when the
+ * original Uri is a virtual content document.
  */
 class PdfController {
     interface RenderCallback {
@@ -43,8 +46,9 @@ class PdfController {
     private final int maxBitmapBytes;
     private final Set<Integer> pending = new HashSet<Integer>();
 
-    private PdfiumCore core;
-    private PdfDocument document;
+    private PdfRenderer renderer;
+    private ParcelFileDescriptor pfd;
+    private File cacheFile;
     private byte[] documentBytes;
     private int pageCount;
     private int[] pageWidths = new int[0];
@@ -91,30 +95,16 @@ class PdfController {
     Bitmap renderThumbnail(final int index, final int targetWidthPx) {
         final int myGen;
         synchronized (this) {
-            if (document == null || index < 0 || index >= pageCount) return null;
+            if (renderer == null || index < 0 || index >= pageCount) return null;
             myGen = generation;
         }
         Future<Bitmap> task = executor.submit(new Callable<Bitmap>() {
             @Override public Bitmap call() {
-                PdfDocument doc;
-                PdfiumCore pdfCore;
-                int pageW;
-                int pageH;
                 synchronized (PdfController.this) {
-                    if (myGen != generation || document == null || core == null) return null;
-                    doc = document;
-                    pdfCore = core;
-                    pageW = pageWidths[index];
-                    pageH = pageHeights[index];
+                    if (myGen != generation || renderer == null) return null;
                 }
                 try {
-                    pdfCore.openPage(doc, index);
-                    float scale = Math.max(0.02f, Math.min(1.0f, targetWidthPx / (float) pageW));
-                    int w = Math.max(1, Math.round(pageW * scale));
-                    int h = Math.max(1, Math.round(pageH * scale));
-                    Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                    pdfCore.renderPageBitmap(doc, bm, index, 0, 0, w, h, false);
-                    return bm;
+                    return renderPage(index, targetWidthPx, true);
                 } catch (Throwable e) {
                     CrashLog.write(context, e);
                     return null;
@@ -132,14 +122,19 @@ class PdfController {
         generation++;
         pending.clear();
         cache.evictAll();
-        if (core != null && document != null) {
-            try {
-                core.closeDocument(document);
-            } catch (Throwable ignored) {
-            }
+        if (renderer != null) {
+            try { renderer.close(); } catch (Throwable ignored) {}
+            renderer = null;
         }
-        document = null;
-        core = null;
+        if (pfd != null) {
+            try { pfd.close(); } catch (Throwable ignored) {}
+            pfd = null;
+        }
+        if (cacheFile != null) {
+            //noinspection ResultOfMethodCallIgnored
+            cacheFile.delete();
+            cacheFile = null;
+        }
         documentBytes = null;
         pageCount = 0;
         pageWidths = new int[0];
@@ -151,38 +146,42 @@ class PdfController {
         final int myGen = ++generation;
         executor.execute(new Runnable() {
             @Override public void run() {
-                PdfiumCore newCore = null;
-                PdfDocument newDoc = null;
+                PdfRenderer newRenderer = null;
+                ParcelFileDescriptor newPfd = null;
+                File newCacheFile = null;
                 try {
                     final byte[] bytes = readBytes(uri);
                     if (bytes.length == 0) throw new IOException("Empty PDF file");
-                    newCore = new PdfiumCore(context);
-                    final PdfDocument doc = newCore.newDocument(bytes);
-                    newDoc = doc;
-                    final int count = newCore.getPageCount(doc);
+                    newCacheFile = new File(context.getCacheDir(), "current.pdf");
+                    FileOutputStream out = new FileOutputStream(newCacheFile);
+                    try { out.write(bytes); } finally { out.close(); }
+                    newPfd = ParcelFileDescriptor.open(newCacheFile, ParcelFileDescriptor.MODE_READ_ONLY);
+                    newRenderer = new PdfRenderer(newPfd);
+                    final int count = newRenderer.getPageCount();
                     if (count <= 0) throw new IOException("PDF has no pages");
                     final int[] widths = new int[count];
                     final int[] heights = new int[count];
                     for (int i = 0; i < count; i++) {
-                        Size size = newCore.getPageSize(doc, i);
-                        int w = size != null ? size.getWidth() : 0;
-                        int h = size != null ? size.getHeight() : 0;
-                        if (w <= 0 || h <= 0) {
-                            newCore.openPage(doc, i);
-                            w = newCore.getPageWidthPoint(doc, i);
-                            h = newCore.getPageHeightPoint(doc, i);
+                        PdfRenderer.Page p = newRenderer.openPage(i);
+                        try {
+                            widths[i] = Math.max(1, p.getWidth());
+                            heights[i] = Math.max(1, p.getHeight());
+                        } finally {
+                            p.close();
                         }
-                        widths[i] = Math.max(1, w);
-                        heights[i] = Math.max(1, h);
                     }
                     synchronized (PdfController.this) {
                         if (myGen != generation) {
-                            newCore.closeDocument(doc);
+                            newRenderer.close();
+                            try { newPfd.close(); } catch (IOException ignored) {}
+                            //noinspection ResultOfMethodCallIgnored
+                            newCacheFile.delete();
                             return;
                         }
                         documentBytes = bytes;
-                        core = newCore;
-                        document = doc;
+                        renderer = newRenderer;
+                        pfd = newPfd;
+                        cacheFile = newCacheFile;
                         pageCount = count;
                         pageWidths = widths;
                         pageHeights = heights;
@@ -192,8 +191,15 @@ class PdfController {
                     }
                     main.post(onOpened);
                 } catch (final Throwable e) {
-                    if (newCore != null && newDoc != null) {
-                        try { newCore.closeDocument(newDoc); } catch (Throwable ignored) {}
+                    if (newRenderer != null) {
+                        try { newRenderer.close(); } catch (Throwable ignored) {}
+                    }
+                    if (newPfd != null) {
+                        try { newPfd.close(); } catch (Throwable ignored) {}
+                    }
+                    if (newCacheFile != null) {
+                        //noinspection ResultOfMethodCallIgnored
+                        newCacheFile.delete();
                     }
                     CrashLog.write(context, e);
                     main.post(new Runnable() {
@@ -209,7 +215,15 @@ class PdfController {
     private byte[] readBytes(Uri uri) throws IOException {
         InputStream in;
         if ("file".equals(uri.getScheme()) && uri.getPath() != null) {
-            in = new FileInputStream(new File(uri.getPath()));
+            File file = new File(uri.getPath());
+            try {
+                in = new FileInputStream(file);
+            } catch (IOException direct) {
+                // Android 11+ forbids apps from opening arbitrary file:// paths from
+                // external storage. Try the MediaStore content URI for the same path.
+                in = openViaMediaStore(file.getAbsolutePath());
+                if (in == null) throw direct;
+            }
         } else {
             in = context.getContentResolver().openInputStream(uri);
         }
@@ -225,14 +239,58 @@ class PdfController {
         }
     }
 
+    private InputStream openViaMediaStore(String path) {
+        try {
+            Cursor c = context.getContentResolver().query(
+                    MediaStore.Files.getContentUri("external"),
+                    new String[]{MediaStore.Files.FileColumns._ID},
+                    MediaStore.Files.FileColumns.DATA + " = ?",
+                    new String[]{path}, null);
+            if (c == null) return null;
+            try {
+                if (!c.moveToFirst()) return null;
+                long id = c.getLong(0);
+                Uri contentUri = ContentUris.withAppendedId(
+                        MediaStore.Files.getContentUri("external"), id);
+                return context.getContentResolver().openInputStream(contentUri);
+            } finally {
+                c.close();
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     void onOpenFailed(Throwable e) {
         // Overridden by activity to show an error toast.
+    }
+
+    /** Must be called on the executor thread while renderer != null and generation matches. */
+    private Bitmap renderPage(int index, int targetWidthPx, boolean thumbnail) {
+        PdfRenderer.Page page = renderer.openPage(index);
+        try {
+            float pageW = page.getWidth();
+            float pageH = page.getHeight();
+            float scale = Math.max(0.02f, Math.min(thumbnail ? 1.0f : 4.0f, targetWidthPx / pageW));
+            // Never allocate a bitmap larger than half the cache budget, otherwise
+            // LruCache.put() would immediately evict it and the page would stay blank.
+            float maxPixels = maxBitmapBytes / 4f;
+            float pixelCapScale = (float) Math.sqrt(maxPixels / ((double) pageW * pageH));
+            if (scale > pixelCapScale) scale = Math.max(0.02f, pixelCapScale);
+            int w = Math.max(1, Math.round(pageW * scale));
+            int h = Math.max(1, Math.round(pageH * scale));
+            Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            page.render(bm, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+            return bm;
+        } finally {
+            page.close();
+        }
     }
 
     void requestRender(final int index, final int targetWidthPx) {
         final int myGen;
         synchronized (this) {
-            if (document == null || index < 0 || index >= pageCount) return;
+            if (renderer == null || index < 0 || index >= pageCount) return;
             if (cache.get(index) != null || pending.contains(index)) return;
             if (lastRenderWidth > 0f && Math.abs(targetWidthPx - lastRenderWidth) > lastRenderWidth * 0.25f) {
                 cache.evictAll();
@@ -244,36 +302,18 @@ class PdfController {
         executor.execute(new Runnable() {
             @Override public void run() {
                 Bitmap bitmap = null;
-                final PdfDocument doc;
-                final PdfiumCore pdfCore;
-                final int pageW;
-                final int pageH;
                 synchronized (PdfController.this) {
-                    if (myGen != generation || core == null || document == null) {
-                        if (myGen == generation) pending.remove(index);
+                    if (myGen != generation) {
+                        pending.remove(index);
                         return;
                     }
                     if (cache.get(index) != null) {
                         pending.remove(index);
                         return;
                     }
-                    doc = document;
-                    pdfCore = core;
-                    pageW = pageWidths[index];
-                    pageH = pageHeights[index];
                 }
                 try {
-                    pdfCore.openPage(doc, index);
-                    float scale = Math.max(0.02f, Math.min(4.0f, targetWidthPx / (float) pageW));
-                    // Never allocate a bitmap larger than half the cache budget, otherwise
-                    // LruCache.put() would immediately evict it and the page would stay blank.
-                    float maxPixels = maxBitmapBytes / 4f;
-                    float pixelCapScale = (float) Math.sqrt(maxPixels / ((double) pageW * pageH));
-                    if (scale > pixelCapScale) scale = Math.max(0.02f, pixelCapScale);
-                    int w = Math.max(1, Math.round(pageW * scale));
-                    int h = Math.max(1, Math.round(pageH * scale));
-                    bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                    pdfCore.renderPageBitmap(doc, bitmap, index, 0, 0, w, h, false);
+                    bitmap = renderPage(index, targetWidthPx, false);
                 } catch (Throwable e) {
                     CrashLog.write(context, e);
                     bitmap = null;

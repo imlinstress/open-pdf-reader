@@ -883,14 +883,13 @@ public final class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Open PDF Reader 1.1.1 (versionCode 6)\n\n"
-                + "A clean-room, open-source PDF viewer.\n\n"
+        String msg = "Open PDF Reader 1.1.2 (versionCode 7)\n\n"
+                + "A clean-room, open-source PDF viewer using Android's system PDF renderer.\n\n"
                 + "Menu: full screen, night mode, theme, page layout (continuous / single / two-page), "
                 + "go to page, page thumbnails, find in document, contents, bookmarks, read aloud, "
                 + "print, share PDF, PDF to CSV, open PDF, licenses and about.\n\n"
                 + "App code: MIT License.\n"
                 + "Third-party libraries (all permissively licensed):\n"
-                + "  - pdfium-android (Apache-2.0) / PDFium (BSD-3-Clause)\n"
                 + "  - PDFBox-Android (Apache-2.0)\n"
                 + "  - Bouncy Castle (Bouncy Castle License / MIT-style)\n\n"
                 + "Tap once in full screen to reveal the app menu; double tap a page to fit its text to the display width.";
