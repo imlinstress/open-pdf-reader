@@ -8,13 +8,13 @@ with the notices in [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
 ## Download
 
-**[Download v1.1.2 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.1.2/open-pdf-reader-v1.1.2.apk)**
+**[Download v1.3.1 (latest APK)](https://github.com/imlinstress/open-pdf-reader/releases/download/v1.3.1/open-pdf-reader-v1.3.1.apk)**
 
 - Package: `org.opensource.pdfreader`
-- `versionCode 7` / `versionName 1.1.2` (previous: [v1.1.1](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.1.1))
-- minSdk 26 (Android 8.0), targetSdk 34
-- SHA-256: `ff6db5f8764f3f73ba975bd2bb52d6e6f40d18c50961c12174bb7a4b0c563d47`
-- [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Release notes](RELEASE_NOTES.md)
+- `versionCode 17` / `versionName 1.3.1` (previous: [v1.3.0](https://github.com/imlinstress/open-pdf-reader/releases/tag/v1.3.0))
+- minSdk 26 (Android 8.0), targetSdk 36
+- SHA-256: `927fc2ef4febef68b9a7d7c3283696213575f4cfb65dba073e956335944a463a`
+- [All releases](https://github.com/imlinstress/open-pdf-reader/releases) · [Rebuild kit & instructions](REBUILD.md)
 
 Install the APK directly on Android (allow installation from your file manager
 or browser). This is a separate app from `com.pdfreader.app`, with its own
@@ -57,8 +57,10 @@ and writes CSV/crash logs to public `Download/OpenPdfReader/`.
 | Android platform `android.graphics.pdf.PdfRenderer` | Apache-2.0 | System PDF rendering (no bundled native PDF library) |
 | This app's code | MIT | Viewer UI and gestures |
 
-No AGPL, GPL, or proprietary components. Full license texts are shipped in
-`app/assets/` and viewable in the app under "Licenses".
+The clean-room Java sources in this repository use only permissive components.
+The published v1.3.x APKs are rebuilt from the MuPDF-backed viewer and are
+GPL-3.0-or-later (including MuPDF under AGPL-3.0 or an Artifex commercial
+license); see [REBUILD.md](REBUILD.md) and the in-app "Licenses" screen.
 
 ## Build from source
 
@@ -71,11 +73,14 @@ Requirements: JDK 17+ (21 recommended), Android SDK platform 34 (`android.jar`),
 ```
 
 Output: `build/open-pdf-reader-signed.apk` (`org.opensource.pdfreader`,
-`versionCode 7`, `versionName 1.1.2`, minSdk 26, targetSdk 34).
+minSdk 26, targetSdk 34).
+
+For the published v1.3.x APKs and their apktool rebuild kit, see
+[REBUILD.md](REBUILD.md).
 
 Dependency artifacts are pinned with SHA-256 in `scripts/fetch-deps.sh` and are
 not committed to the repository. The build signs with a local keystore at
-`keystore/open-pdf-reader.jks`; the keystore is **not** included in this repo.
+`~/.signing-keys/open-pdf-reader.jks`; keystores are **not** included in this repo.
 Set `KEYSTORE`, `KS_ALIAS`, and `KS_PASS` in the environment to use your own
 release key before distributing independently.
 
